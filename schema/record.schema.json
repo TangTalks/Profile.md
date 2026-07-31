@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entity.md/schema/record.schema.json",
+  "title": "Entity.md Raw Event (L0)",
+  "description": "One immutable, bitemporal assertion about an entity attribute. Events are append-only; corrections are new events that `supersedes` prior ones. See SPEC.md §4.",
+  "type": "object",
+  "required": ["event_id", "entity_id", "attribute", "value", "source", "assertion_type", "valid_from", "recorded_at"],
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Globally unique, stable identifier for this event (e.g. a ULID/UUID)."
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "Stable id of the resolved entity this event concerns (SPEC §6). Independent of file path."
+    },
+    "attribute": {
+      "type": "string",
+      "description": "Dotted attribute path, e.g. 'title', 'email', 'employment.company', 'stage'.",
+      "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+    },
+    "value": {
+      "description": "The asserted value: any JSON scalar or object."
+    },
+    "source": {
+      "type": "string",
+      "description": "Named origin of the assertion. Convention: '<system>' or '<kind>:<who>', e.g. 'gmail', 'salesforce', 'clearbit', 'human:sam', 'llm:claude'.",
+      "minLength": 1
+    },
+    "assertion_type": {
+      "type": "string",
+      "enum": ["observed", "inferred", "human"],
+      "description": "'observed' = a source stated it; 'inferred' = a derived/LLM judgment; 'human' = a person asserted/overrode."
+    },
+    "valid_from": {
+      "type": "string",
+      "description": "Valid time: when the fact became true in the world (ISO-8601 date or datetime)."
+    },
+    "valid_to": {
+      "type": ["string", "null"],
+      "description": "Valid time end; null/absent means still true."
+    },
+    "recorded_at": {
+      "type": "string",
+      "description": "Transaction time: when the system learned it (ISO-8601 datetime)."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence in this assertion (0–1)."
+    },
+    "supersedes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "event_id(s) this event corrects/replaces."
+    },
+    "source_ref": {
+      "type": "string",
+      "description": "Stable pointer to the underlying raw source (message id, URL, file path, call id)."
+    },
+    "subject_key_id": {
+      "type": ["string", "null"],
+      "description": "Optional per-subject crypto-shred key id; deleting the key tombstones this event's PII payload (SPEC §4.3)."
+    }
+  }
+}

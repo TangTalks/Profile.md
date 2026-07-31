@@ -1,0 +1,24 @@
+[project]
+name = "entitymd"
+version = "0.1.0"
+description = "Reference implementation of the Entity.md specification: provenance-first, agent-legible customer profiles."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+analytics = ["duckdb>=0.10"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+entitymd = "entitymd.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["entitymd"]

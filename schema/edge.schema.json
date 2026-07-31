@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entity.md/schema/edge.schema.json",
+  "title": "Entity.md Typed Edge (L3)",
+  "description": "A typed, directed relationship between two entities, projected from in-file typed links and structural signals. See SPEC.md §7.3, §8.",
+  "type": "object",
+  "required": ["src", "edge_type", "dst"],
+  "additionalProperties": false,
+  "properties": {
+    "src": { "type": "string", "description": "source entity_id" },
+    "edge_type": {
+      "type": "string",
+      "description": "Relationship type from the governed ontology (Strict mode) or a normalized emergent type.",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "dst": { "type": "string", "description": "target entity_id" },
+    "valid_from": { "type": ["string", "null"] },
+    "valid_to": { "type": ["string", "null"], "description": "null = current; edges are invalidated, not deleted." },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "derived_from": {
+      "type": "string",
+      "enum": ["in_file_link", "shared_domain", "employment", "deal_membership", "inferred"],
+      "description": "How the edge was produced (provenance for the graph)."
+    },
+    "source_event_id": { "type": ["string", "null"], "description": "L0 event that justifies this edge, if any." }
+  }
+}

@@ -1,0 +1,10 @@
+# L0 raw event log for entity ind_fintech (Fintech). A graph-minted entity type,
+# normalized under Emergent-mode ontology governance (SPEC §8) — note the aliases.
+{"event_id":"ind_fin-001","entity_id":"ind_fintech","attribute":"type","value":"Industry","source":"graph","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z","confidence":0.9}
+{"event_id":"ind_fin-002","entity_id":"ind_fintech","attribute":"slug","value":"fintech","source":"graph","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z"}
+{"event_id":"ind_fin-003","entity_id":"ind_fintech","attribute":"name","value":"Fintech","source":"graph","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z"}
+{"event_id":"ind_fin-004","entity_id":"ind_fintech","attribute":"naics","value":"52","source":"reference","assertion_type":"observed","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z","confidence":0.8}
+{"event_id":"ind_fin-005","entity_id":"ind_fintech","attribute":"alias","value":"Financial Technology","source":"graph","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z"}
+{"event_id":"ind_fin-006","entity_id":"ind_fintech","attribute":"alias","value":"FinTech","source":"graph","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z"}
+{"event_id":"ind_fin-007","entity_id":"ind_fintech","attribute":"synthesis","value":"Fintech is a market/vertical minted by the graph process from firmographic data. Canonical label 'Fintech' with normalized aliases ('FinTech', 'Financial Technology') folded in to prevent the taxonomy drift that would otherwise fragment dashboards.","source":"llm:claude","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z","confidence":0.7}
+{"event_id":"ind_fin-008","entity_id":"ind_fintech","attribute":"status","value":"established","source":"system","assertion_type":"inferred","valid_from":"2026-07-05","recorded_at":"2026-07-05T00:00:00Z"}

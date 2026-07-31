@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install reference implementation
+        working-directory: reference
+        run: pip install -e '.[dev]'
+      - name: Unit tests
+        working-directory: reference
+        run: pytest -q
+      - name: Reproducibility + lint (profiles must rebuild byte-stable and stay green)
+        working-directory: reference
+        run: |
+          python -m profilemd.cli materialize ../examples
+          git diff --exit-code ../examples || (echo "::error::materialize produced a diff — profiles are not reproducible from L0" && exit 1)
+          python -m profilemd.cli lint ../examples

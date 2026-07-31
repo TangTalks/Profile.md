@@ -1,0 +1,87 @@
+# Entity.md seed ontology + survivorship policy
+# Governs entity types, edge types, and how displayed attribute values are chosen.
+# See SPEC.md §5 (survivorship) and §8 (ontology). Mode: strict | emergent | off.
+
+spec: "0.1"
+mode: strict          # strict types back dashboards + graph; emergent goes through review; off = untyped
+
+# ---------------------------------------------------------------------------
+# Entity types (the `type` frontmatter value). Strict mode: only these allowed.
+# ---------------------------------------------------------------------------
+entity_types:
+  Person:
+    description: An individual business contact.
+    dir: people
+    key_attributes: [job_title, seniority, email, phone, employment.company, location]
+  Organization:
+    description: A company / account.
+    dir: organizations
+    key_attributes: [domain, industry, employee_count, hq_location, revenue_band]
+  Opportunity:
+    description: A deal / sales opportunity.
+    dir: opportunities
+    key_attributes: [stage, amount, close_date, account, owner]
+  Industry:
+    description: A market/vertical (an emergent-minted type, promoted to strict).
+    dir: industries
+    key_attributes: [naics, aliases]
+  Address:
+    description: A physical location entity.
+    dir: addresses
+    key_attributes: [line1, city, region, country, geo]
+
+# ---------------------------------------------------------------------------
+# Edge types (relation label before a [[wikilink]]). Strict mode: only these.
+# Canonical form only — never mint `Company`/`org`/`business` synonyms.
+# ---------------------------------------------------------------------------
+edge_types:
+  works_at:        { from: Person,        to: Organization }
+  reports_to:      { from: Person,        to: Person }
+  champion_of:     { from: Person,        to: Opportunity }
+  contact_on:      { from: Person,        to: Opportunity }
+  account_of:      { from: Opportunity,   to: Organization }
+  competitor_of:   { from: Organization,  to: Organization, symmetric: true }
+  in_industry:     { from: Organization,  to: Industry }
+  located_at:      { from: Organization,  to: Address }
+  relates_to:      { from: "*",           to: "*", description: "Untyped fallback (OKF bare link)." }
+
+# ---------------------------------------------------------------------------
+# Survivorship policy — how a displayed attribute value is selected from L0
+# events. First satisfied rule wins. Strategies: most_recent_valid,
+# highest_confidence, most_recent_recorded. See SPEC.md §5.
+# ---------------------------------------------------------------------------
+survivorship:
+  default:
+    strategy: most_recent_valid
+    tie_breaker: highest_confidence
+  attributes:
+    job_title:
+      - prefer: { assertion_type: human }          # human override always wins
+      - prefer: { source: linkedin }               # else freshest LinkedIn value
+        strategy: most_recent_valid
+      - strategy: highest_confidence               # else highest-confidence vendor
+    email:
+      strategy: most_recent_valid
+      require: { assertion_type: [observed, human] }   # never *infer* an email
+    phone:
+      strategy: most_recent_valid
+      require: { assertion_type: [observed, human] }
+    stage:                                          # opportunity stage: trust the CRM
+      - prefer: { source: salesforce }
+        strategy: most_recent_recorded
+      - strategy: most_recent_recorded
+    amount:
+      - prefer: { assertion_type: human }
+      - prefer: { source: salesforce }
+        strategy: most_recent_recorded
+
+# ---------------------------------------------------------------------------
+# Resolution thresholds (SPEC §6). Below `review` => queue, never auto-merge.
+# ---------------------------------------------------------------------------
+resolution:
+  deterministic_keys: [verified_email, domain, external_ids]
+  auto_merge_threshold: 0.92
+  review_threshold: 0.70
+
+# Emergent proposals land here for human promotion into entity_types/edge_types.
+ontology_updates: []

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entity.md/schema/profile.frontmatter.schema.json",
+  "title": "Entity.md Profile Frontmatter (L2)",
+  "description": "YAML frontmatter of a materialized profile. `type` satisfies OKF; all Entity.md fields are namespaced under `profile`. See SPEC.md §7.",
+  "type": "object",
+  "required": ["type", "profile"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "OKF-required. An entity type from the governed ontology (e.g. Person, Organization, Opportunity, Industry)."
+    },
+    "title": {
+      "type": "string",
+      "description": "OKF-recommended human label."
+    },
+    "description": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "timestamp": { "type": "string" },
+    "profile": {
+      "type": "object",
+      "required": ["id", "status"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable entity_id, independent of file path (SPEC §6)."
+        },
+        "identity": {
+          "type": "object",
+          "description": "Resolution keys and aliases.",
+          "properties": {
+            "emails": { "type": "array", "items": { "type": "string" } },
+            "domains": { "type": "array", "items": { "type": "string" } },
+            "aliases": { "type": "array", "items": { "type": "string" } },
+            "external_ids": { "type": "object", "additionalProperties": { "type": "string" } },
+            "match_keys": { "type": "object", "additionalProperties": true }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["emerging", "established", "stale", "merged"],
+          "description": "Lifecycle status; drives what lint re-examines."
+        },
+        "merged_into": {
+          "type": ["string", "null"],
+          "description": "If status=merged, the entity_id this was merged into (reversible)."
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Named sources contributing to this golden record."
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Per surfaced attribute: the selected value and its resolved provenance.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value", "source", "assertion_type"],
+            "properties": {
+              "value": {},
+              "source": { "type": "string" },
+              "assertion_type": { "type": "string", "enum": ["observed", "inferred", "human"] },
+              "valid_from": { "type": "string" },
+              "recorded_at": { "type": "string" },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "selected_by": {
+                "type": "string",
+                "description": "Which survivorship rule selected this value — makes the display explainable."
+              }
+            }
+          }
+        },
+        "updated_at": { "type": "string" },
+        "spec": { "type": "string", "description": "Entity.md spec version, e.g. '0.1'." }
+      }
+    }
+  }
+}

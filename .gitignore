@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Analytics / derived artifacts (rebuildable from _raw/)
+**/_analytics/
+*.parquet
+*.rows.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
